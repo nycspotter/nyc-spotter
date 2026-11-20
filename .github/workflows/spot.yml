@@ -73,6 +73,8 @@ jobs:
           mkdir -p _site/data
           cp index.html spots.json _site/
           cp data/*.json _site/data/
+          # stamp the page with this commit so a cached old copy notices updates (schedule.json carries the same id)
+          sed -i "s/__BUILD__/${GITHUB_SHA}/" _site/index.html
 
       - uses: actions/upload-pages-artifact@v3
         with:

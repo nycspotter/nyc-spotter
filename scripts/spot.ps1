@@ -741,6 +741,7 @@ Write-Data 'schedule.json' ([ordered]@{
   planned_index = $planIndex
   schedule_usage = [ordered]@{ month = $monthKey; calls = [int]$plan.usage[$monthKey]; budget = [int]$sc.monthly_call_budget }
   repo     = "$($env:GITHUB_REPOSITORY)"
+  build    = "$($env:GITHUB_SHA)"   # matches the id stamped into index.html by the same run
   watch    = @($issueWatch)
 })
 Write-Data 'planned.json' $plan

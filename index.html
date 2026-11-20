@@ -948,6 +948,7 @@ function renderAll() {
   if (data) { renderToday(); renderRunways(); renderGround(); renderPatterns(); renderRecent(); }
 }
 
+const PAGE_BUILD = "__BUILD__";   // replaced with the commit id when the site is built
 async function load() {
   if (!spots) {
     try { const s = await fetch("spots.json"); if (s.ok) spots = await s.json(); } catch (e) {}
@@ -958,6 +959,16 @@ async function load() {
     const r = await fetch("data/schedule.json", { cache: "no-cache" });
     if (!r.ok) throw new Error(r.status);
     const fresh = await r.json();
+    // a cached old copy of this page can't read newer data: reload once when the site has been updated
+    if (!PAGE_BUILD.startsWith("__") && fresh.build && fresh.build !== PAGE_BUILD) {
+      let seen = null;
+      try { seen = sessionStorage.getItem("spot-reloaded"); } catch (e) {}
+      if (seen !== fresh.build) {
+        try { sessionStorage.setItem("spot-reloaded", fresh.build); } catch (e) {}
+        location.reload();
+        return;
+      }
+    }
     changed = !data || fresh.updated !== data.updated;
     data = fresh;
     loadFailed = false;
