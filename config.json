@@ -150,7 +150,8 @@
   "watch_types": {},
   "watch_registrations": {
     "N91007": "United 787-10 성조기 (미국 250주년)",
-    "N78285": "United 737-800 성조기 (미국 250주년)"
+    "N78285": "United 737-800 성조기 (미국 250주년)",
+    "N1776R": "Southwest 737 MAX 8 'Independence One' (미국 250주년)"
   },
   "watch_flights": {},
   "watch_stopped": ["type A346", "flight JL6", "flight KE81"]
