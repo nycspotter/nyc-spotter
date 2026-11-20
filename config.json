@@ -151,7 +151,9 @@
   "watch_registrations": {
     "N91007": "United 787-10 성조기 (미국 250주년)",
     "N78285": "United 737-800 성조기 (미국 250주년)",
-    "N1776R": "Southwest 737 MAX 8 'Independence One' (미국 250주년)"
+    "N1776R": "Southwest 737 MAX 8 'Independence One' (미국 250주년)",
+    "HL7621": "대한항공 A380 신도장",
+    "HL7638": "대한항공 747-8i 신도장"
   },
   "watch_flights": {},
   "watch_stopped": ["type A346", "flight JL6", "flight KE81"]
