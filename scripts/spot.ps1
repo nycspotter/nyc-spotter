@@ -76,7 +76,7 @@ if ($env:GITHUB_TOKEN -and $env:GITHUB_REPOSITORY) {
     foreach ($is in $issues) {
       if ($is.pull_request -or "$($is.title)" -notmatch '^\s*watch\s+(flight|type|reg)\s+(\S+)') { continue }
       $kind = $Matches[1].ToLower(); $val = $Matches[2].ToUpper()
-      if (@($cfg.watch_ignore) -contains "$kind $val") { continue }   # switched off in config without closing the issue
+      if (@($cfg.watch_stopped) -contains "$kind $val") { continue }   # no longer tracked (stopped in config; the issue can stay open)
       switch ($kind) {
         'flight' { $watchFlights[$val] = '⭐ 관심 편' }
         'type'   { $watchTypes[$val]   = '⭐ 관심 기종' }
