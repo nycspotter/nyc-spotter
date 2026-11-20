@@ -76,6 +76,7 @@ if ($env:GITHUB_TOKEN -and $env:GITHUB_REPOSITORY) {
     foreach ($is in $issues) {
       if ($is.pull_request -or "$($is.title)" -notmatch '^\s*watch\s+(flight|type|reg)\s+(\S+)') { continue }
       $kind = $Matches[1].ToLower(); $val = $Matches[2].ToUpper()
+      if (@($cfg.watch_ignore) -contains "$kind $val") { continue }   # switched off in config without closing the issue
       switch ($kind) {
         'flight' { $watchFlights[$val] = '⭐ 관심 편' }
         'type'   { $watchTypes[$val]   = '⭐ 관심 기종' }
@@ -84,6 +85,16 @@ if ($env:GITHUB_TOKEN -and $env:GITHUB_REPOSITORY) {
       [void]$issueWatch.Add([ordered]@{ kind = $kind; value = $val; url = "$($is.html_url)" })
     }
   } catch { Write-Warning "GitHub issues watchlist failed: $($_.Exception.Message)" }
+}
+# items set in config.json are shown on the site too (no issue link to close)
+foreach ($pair in @(@('reg', $cfg.watch_registrations), @('type', $cfg.watch_types), @('flight', $cfg.watch_flights))) {
+  if ($null -eq $pair[1]) { continue }
+  foreach ($p in $pair[1].PSObject.Properties) {
+    $val = $p.Name.ToUpper()
+    if (-not ($issueWatch | Where-Object { $_.kind -eq $pair[0] -and $_.value -eq $val })) {
+      [void]$issueWatch.Add([ordered]@{ kind = $pair[0]; value = $val; url = $null; note = "$($p.Value)" })
+    }
+  }
 }
 $alertKinds = @($cfg.alert_kinds)
 $airports   = @{}

@@ -528,6 +528,7 @@ const watchHit = (kind, value) => value && data && (data.watch || []).find((w) =
 function watchPill(kind, value) {
   if (!value || !data) return "";
   const hit = watchHit(kind, value);
+  if (hit && !hit.url) return `<span class="tag watch">${T().tag.watch}</span>`;   // set in config.json
   if (hit) return `<a class="tag watch wpill" href="${esc(hit.url)}" target="_blank" rel="noopener" title="${esc(T().unstar)}">${T().tag.watch}</a>`;
   const repo = repoPath();
   if (!repo) return "";
@@ -546,7 +547,9 @@ function renderWatchList() {
   const w = (data && data.watch) || [];
   const el = $("watch-list");
   el.hidden = !w.length;
-  el.innerHTML = w.length ? `<span>${T().myWatch}</span>` + w.map((x) => `<a class="tag watch wpill" href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(T().unstar)}">${esc(x.value)}</a>`).join("") : "";
+  el.innerHTML = w.length ? `<span>${T().myWatch}</span>` + w.map((x) => x.url
+    ? `<a class="tag watch wpill" href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(T().unstar)}">${esc(x.value)}</a>`
+    : `<span class="tag watch" title="${esc(x.note || "")}">${esc(x.value)}</span>`).join("") : "";
 }
 
 const thead = (cols) => `<thead><tr>${cols.map((c) => `<th>${c}</th>`).join("")}</tr></thead>`;
