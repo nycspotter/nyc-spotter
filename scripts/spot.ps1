@@ -531,14 +531,6 @@ if ($sc -and $env:AERODATABOX_KEY) {
         $plan.days[$dayKey] = [ordered]@{ fetched = $now; flights = @($merged | Sort-Object { [int]$_.min }) }
         $newRare = @($flights | Where-Object { @($_.kinds).Count -and -not $oldRare.ContainsKey((& $rareKey $_)) })
         if ($newRare.Count) { Send-PlanDigest $code $date $newRare "$($job.key.Split('|')[2])시 업데이트: 새로 생긴" }
-      } elseif ($job.offset -eq 0 -and $plan.days.ContainsKey($dayKey)) {
-        # morning refresh of today: the full list already went out the evening before, so only announce new rare flights
-        $old = @($plan.days[$dayKey].flights)
-        $rareKey = { param($x) "$($x.ev)|$($x.num)|$($x.type)" }
-        $oldRare = @{}; foreach ($x in $old) { if (@($x.kinds).Count) { $oldRare[(& $rareKey $x)] = 1 } }
-        $plan.days[$dayKey] = [ordered]@{ fetched = $now; flights = $flights }
-        $newRare = @($flights | Where-Object { @($_.kinds).Count -and -not $oldRare.ContainsKey((& $rareKey $_)) })
-        if ($newRare.Count) { Send-PlanDigest $code $date $newRare '오늘 아침 업데이트: 새로 생긴' }
       } else {
         $plan.days[$dayKey] = [ordered]@{ fetched = $now; flights = $flights }
         $label = switch ($job.offset) {
