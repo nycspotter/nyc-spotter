@@ -6,6 +6,7 @@
   "overhead_max_alt_ft": 18000,
   "pattern_days": 21,
   "remind_before_min": 180,
+  "same_day_alerts": false,
   "digest_hour": 7,
   "max_route_lookups_per_run": 40,
   "type_queries_per_run": 4,

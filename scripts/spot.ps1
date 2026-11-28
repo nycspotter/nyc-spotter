@@ -200,6 +200,9 @@ function Get-KindText($kinds) { (@($kinds | ForEach-Object { $kindLabel[$_] }) -
 function Get-NoteText($tags) { (@($tags | Where-Object { $_.note } | ForEach-Object { "$($_.note)" } | Select-Object -Unique) -join ', ') }
 function Add-Alert($key, $kinds, $title, $body, $click) {
   if ($state.alerted.ContainsKey($key)) { return }
+  # same-day alerts (taking off / landed / military overhead / hours-before reminders) can be switched off;
+  # the day-before schedule summaries stay
+  if ($cfg.same_day_alerts -eq $false -and $key -match '^(in|arr|mil|rem)\|') { return }
   if ($null -ne $kinds -and @($kinds | Where-Object { $alertKinds -contains $_ }).Count -eq 0) { return }
   $state.alerted[$key] = $now
   [void]$alerts.Add(@{ title = $title; body = $body; click = $click })
@@ -528,6 +531,14 @@ if ($sc -and $env:AERODATABOX_KEY) {
         $plan.days[$dayKey] = [ordered]@{ fetched = $now; flights = @($merged | Sort-Object { [int]$_.min }) }
         $newRare = @($flights | Where-Object { @($_.kinds).Count -and -not $oldRare.ContainsKey((& $rareKey $_)) })
         if ($newRare.Count) { Send-PlanDigest $code $date $newRare "$($job.key.Split('|')[2])시 업데이트: 새로 생긴" }
+      } elseif ($job.offset -eq 0 -and $plan.days.ContainsKey($dayKey)) {
+        # morning refresh of today: the full list already went out the evening before, so only announce new rare flights
+        $old = @($plan.days[$dayKey].flights)
+        $rareKey = { param($x) "$($x.ev)|$($x.num)|$($x.type)" }
+        $oldRare = @{}; foreach ($x in $old) { if (@($x.kinds).Count) { $oldRare[(& $rareKey $x)] = 1 } }
+        $plan.days[$dayKey] = [ordered]@{ fetched = $now; flights = $flights }
+        $newRare = @($flights | Where-Object { @($_.kinds).Count -and -not $oldRare.ContainsKey((& $rareKey $_)) })
+        if ($newRare.Count) { Send-PlanDigest $code $date $newRare '오늘 아침 업데이트: 새로 생긴' }
       } else {
         $plan.days[$dayKey] = [ordered]@{ fetched = $now; flights = $flights }
         $label = switch ($job.offset) {
