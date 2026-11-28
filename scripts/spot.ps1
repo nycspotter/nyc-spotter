@@ -675,7 +675,7 @@ foreach ($s in $schedSorted) {
   $evKo = if ($s.ev -eq 'arr') { '도착' } else { '출발' }
   $evEn = if ($s.ev -eq 'arr') { 'ARR' } else { 'DEP' }
   Add-Alert "rem|$($s.ev)|$($s.ap)|$($s.cs)|$today" $s.kinds "[$(Get-KindText $s.kinds)] $($s.type) $($s.ap) $evEn ~$(Format-Hm $s.min) ($($s.cs))" `
-    "약 ${until}분 후 $($s.ap) $evKo 예상 · 편명 $($s.cs)`n최근 $($s.days)일 관측 기준 예상 시간이에요" $null
+    "$(Format-In ($until * 60)) $($s.ap) $evKo 예상 ($(Format-Hm $s.min)) · 편명 $($s.cs)`n$(if ($s.source -eq 'schedule') { '발표된 운항 스케줄 기준이에요' } else { "최근 $($s.days)일 관측 기준 예상 시간이에요" })" $null
 }
 
 # learned-pattern digest is only needed when there's no published schedule
